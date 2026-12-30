@@ -8,6 +8,7 @@ import { randomUUID } from "crypto";
 import multer from "multer";
 import path from "path";
 import { uploadPublicFile, streamPublicFile } from "./lib/objectStorage";
+import { notifyBooking, registerNotificationRoutes } from "./lib/bookingAlerts";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -158,6 +159,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         (global as any).fbq("track", "Schedule");
       }
       res.json(consultation);
+      // Not awaited: a booking is saved whether or not the alert gets through.
+      notifyBooking(consultation).catch((err) => console.error("Booking alert failed:", err.message));
     } catch {
       res.status(500).json({ message: "خطأ في الخادم" });
     }
@@ -488,6 +491,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(500).json({ message: "خطأ في الخادم" });
     }
   });
+
+  registerNotificationRoutes(app);
 
   // Admin: Consultations
   app.get("/api/admin/consultations", authMiddleware, adminOnly, async (req, res) => {

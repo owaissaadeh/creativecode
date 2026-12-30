@@ -24,7 +24,9 @@ function getFromEmail(): string {
 async function sendEmail(to: string | string[], subject: string, html: string) {
   const resend = getResendClient();
   const from = getFromEmail();
-  await resend.emails.send({ from, to, subject, html });
+  // Resend reports a refusal in the result instead of throwing.
+  const { error } = await resend.emails.send({ from, to, subject, html });
+  if (error) throw new Error(`Resend: ${error.message}`);
 }
 
 // Exported for the notify/send route, which explicitly awaits the result (unlike the
@@ -291,4 +293,14 @@ export async function sendRecurringChargeEmail(opts: {
     ${opts.description ? `<p>${escapeHtml(opts.description)}</p>` : ""}
   `);
   return sendEmail(opts.to, opts.title, html);
+}
+
+export async function sendNewConsultationEmail(opts: { to: string[]; rows: [string, string][]; whatsappUrl: string | null; adminUrl: string }) {
+  const html = baseTemplate(`
+    <h2>حجز استشارة جديد</h2>
+    ${opts.rows.map(([label, value]) => `<p style="margin:0 0 8px;"><b>${label}:</b> ${escapeHtml(value)}</p>`).join("")}
+    ${opts.whatsappUrl ? button(escapeHtml(opts.whatsappUrl), "راسل العميل على واتساب") : ""}
+    ${button(opts.adminUrl, "افتح الحجوزات")}
+  `);
+  return sendEmail(opts.to, `حجز استشارة جديد — ${opts.rows[0][1]}`, html);
 }

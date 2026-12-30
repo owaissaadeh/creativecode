@@ -96,6 +96,8 @@ export async function migrateDb() {
       )
     `);
 
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL)`);
+
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS tasks (
         id VARCHAR(36) PRIMARY KEY,

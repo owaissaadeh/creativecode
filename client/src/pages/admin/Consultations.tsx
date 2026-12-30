@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import BookingAlerts from "@/components/BookingAlerts";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,8 @@ export default function Consultations() {
         </h1>
         <p className="text-muted-foreground mt-1">إدارة طلبات الاستشارة القادمة من الموقع</p>
       </div>
+
+      <BookingAlerts />
 
       {/* Status filter tabs */}
       <div className="flex flex-wrap gap-2">
