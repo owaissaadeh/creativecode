@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle, Clock, Star, Zap } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import { useSiteConfig } from "@/lib/siteConfig";
 import Link from "@/components/site/NavLink";
+import WhatsApp from "@/components/site/WhatsApp";
 import HeroScene from "@/components/site/HeroScene";
 import ProjectMedia, { tintOf } from "@/components/site/ProjectMedia";
 import { serviceArt, SERVICE_TYPES } from "@/components/site/art";
@@ -161,7 +162,7 @@ export default function Home() {
       {projects.length > 0 && <ClientsTile projects={projects} text={config.clientsStatText} />}
       {!isPending && <StatsTile stats={config.heroStats} rating={config.heroRatingText} />}
       <section className="tile wide t-chat" style={order(5)}>
-        <h2 className="say">شو بدك نبني سوا؟</h2>
+        <div className="ask-row"><h2 className="say">شو بدك نبني سوا؟</h2><WhatsApp className="wa-chip" /></div>
         <div className="picks">
           {SERVICE_TYPES.map((s) => <Link key={s.value} href={`/start?service=${s.value}`}>{s.label}</Link>)}
         </div>

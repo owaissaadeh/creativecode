@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import Link from "@/components/site/NavLink";
+import WhatsApp from "@/components/site/WhatsApp";
 import ProjectMedia, { tintOf } from "@/components/site/ProjectMedia";
 import { useOnScreen } from "@/components/site/useOnScreen";
 import { useTitle } from "@/components/site/useTitle";
@@ -41,7 +42,7 @@ export default function Work() {
       {projects.map((p, i) => <Card key={p.id} project={p} i={i} last={i === projects.length - 1} />)}
       <section className="tile cta">
         <h2>مشروعك الجاي؟</h2>
-        <Link href="/start" className="btn btn-ink">ابدأ مشروعك<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
+        <div className="acts"><Link href="/start" className="btn btn-ink">ابدأ مشروعك<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link><WhatsApp /></div>
       </section>
     </main>
   );

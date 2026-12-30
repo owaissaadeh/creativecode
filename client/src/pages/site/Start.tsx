@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import Link from "@/components/site/NavLink";
 import HeroScene from "@/components/site/HeroScene";
-import { WHATSAPP } from "@/components/site/SiteShell";
+import WhatsApp from "@/components/site/WhatsApp";
 import { SERVICE_TYPES } from "@/components/site/art";
 import { useTitle } from "@/components/site/useTitle";
 
@@ -95,7 +95,7 @@ export default function Start() {
             <p>رح نتواصل معك لتأكيد الموعد.</p>
             <div className="acts">
               <Link href="/" className="btn btn-blue">الرئيسية</Link>
-              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="btn btn-soft">راسلنا واتساب</a>
+              <WhatsApp />
             </div>
           </div>
         </section>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import Link from "@/components/site/NavLink";
+import WhatsApp from "@/components/site/WhatsApp";
 import Gallery from "@/components/site/Gallery";
 import ProjectMedia, { shotsOf, tintOf } from "@/components/site/ProjectMedia";
 import { useTitle } from "@/components/site/useTitle";
@@ -72,7 +73,7 @@ export default function Project() {
       <div className="p-end">
         <section className="tile cta">
           <h2>عجبك المشروع؟</h2>
-          <Link href="/start" className="btn btn-ink" data-testid="button-book-showcase">ابدأ مشروعك<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
+          <div className="acts"><Link href="/start" className="btn btn-ink" data-testid="button-book-showcase">ابدأ مشروعك<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link><WhatsApp /></div>
         </section>
         {next && next.id !== p.id && (
           <section className="tile p-next" style={{ "--c": tintOf(i + 1 >= projects.length ? 0 : i + 1) } as CSSProperties}>

@@ -6,6 +6,7 @@ import { ArrowLeft, X } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import { useSiteConfig } from "@/lib/siteConfig";
 import Link from "@/components/site/NavLink";
+import WhatsApp from "@/components/site/WhatsApp";
 import { serviceArt, serviceType } from "@/components/site/art";
 import { useOnScreen } from "@/components/site/useOnScreen";
 import { useTitle } from "@/components/site/useTitle";
@@ -50,7 +51,7 @@ export default function Services() {
         <section className="tile about">
           <div className="pics">{config.heroImages.slice(0, 3).map((u) => <img key={u} src={u} alt="" loading="lazy" />)}</div>
           <p>{config.heroSubtitle}</p>
-          <Link href="/start" className="btn btn-blue">{config.heroCtaText}<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
+          <div className="acts"><Link href="/start" className="btn btn-blue">{config.heroCtaText}<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link><WhatsApp /></div>
         </section>
       )}
 

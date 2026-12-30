@@ -1,16 +1,16 @@
-import type { AnchorHTMLAttributes, MouseEvent, Ref } from "react";
+import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "wouter";
 import { reducedMotion } from "./useOnScreen";
 
 type Doc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
-type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; grow?: boolean; ref?: Ref<HTMLAnchorElement> };
+type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; grow?: boolean };
 
 /**
  * A link that blends between screens where the browser can. With `grow`, the nearest
  * [data-card] expands into the next page's .p-hero (they share a view-transition name).
  */
-export default function NavLink({ grow, onClick, ...rest }: Props) {
+const NavLink = forwardRef<HTMLAnchorElement, Props>(function NavLink({ grow, onClick, ...rest }, ref) {
   const [, navigate] = useLocation();
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -25,5 +25,7 @@ export default function NavLink({ grow, onClick, ...rest }: Props) {
       flushSync(() => navigate(rest.href));
     }).finished.catch(() => {});
   };
-  return <Link {...rest} onClick={click} />;
-}
+  return <Link {...rest} ref={ref} onClick={click} />;
+});
+
+export default NavLink;
