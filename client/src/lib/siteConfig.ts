@@ -16,6 +16,7 @@ export type SiteConfig = {
   heroRatingText: string;
   heroSecondaryText: string;
   heroStats: { value: string; label: string }[];
+  clientsStatText: string;
 };
 
 const DEFAULTS: SiteConfig = {
@@ -42,6 +43,7 @@ const DEFAULTS: SiteConfig = {
     { value: "+30", label: "عميل سعيد" },
     { value: "+5", label: "سنوات خبرة" },
   ],
+  clientsStatText: "٣ أنظمة إنتاجية حقيقية، شغّالة فعلياً اليوم",
 };
 
 export function useSiteConfig() {

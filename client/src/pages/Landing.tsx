@@ -320,6 +320,37 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Clients */}
+      {projects.length > 0 && (
+        <section id="clients" className="py-16 border-b border-border">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+              <h2 className="text-lg font-bold text-muted-foreground">عملاؤنا</h2>
+              {config.clientsStatText && (
+                <p className="text-sm font-semibold text-primary">{config.clientsStatText}</p>
+              )}
+            </div>
+            <div className="flex items-center gap-6 overflow-x-auto pb-2 -mx-6 px-6 sm:mx-0 sm:px-0 sm:flex-wrap">
+              {projects.map((project) => {
+                const logo = project.imageUrls?.[0];
+                if (!logo) return null;
+                return (
+                  <Link key={project.id} href={`/projects/${project.id}`}>
+                    <div
+                      className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-border hover:shadow-md transition-shadow bg-muted/20 cursor-pointer"
+                      title={project.title}
+                      data-testid={`client-logo-${project.id}`}
+                    >
+                      <img src={logo} alt={project.title} className="w-full h-full object-cover" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Services */}
       <section id="services" className="py-24 bg-muted/30">
         <div className="max-w-7xl mx-auto px-6">
@@ -383,12 +414,20 @@ export default function Landing() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map((project) => {
               const IconComp = iconMap[project.icon || ""] || BarChart3;
-              const coverImage = project.imageUrls?.[0];
+              const coverImage = project.imageUrls?.[1] || project.imageUrls?.[0];
               return (
                 <Link key={project.id} href={`/projects/${project.id}`}>
                   <div data-testid={`card-project-${project.id}`} className="hover:shadow-md rounded-xl border border-border bg-card p-6 space-y-4 transition-all cursor-pointer">
                     {coverImage && (
-                      <div className="-mx-6 -mt-6 rounded-t-xl overflow-hidden bg-muted/40">
+                      <div className="-mx-6 -mt-6 rounded-t-xl overflow-hidden bg-muted/40 border-b border-border">
+                        <div className="flex items-center gap-1.5 px-3 py-2 bg-muted/60">
+                          <span className="w-2.5 h-2.5 rounded-full bg-red-400/70" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-green-400/70" />
+                          <span className="mx-auto text-[11px] font-mono text-muted-foreground bg-background/60 rounded px-3 py-0.5">
+                            {project.title}
+                          </span>
+                        </div>
                         <img src={coverImage} alt={project.title} className="w-full h-auto max-h-64 object-contain" />
                       </div>
                     )}

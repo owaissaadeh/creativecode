@@ -715,6 +715,18 @@ function SettingsTab() {
           ))}
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="clients_stat_text">نص إحصائية قسم "عملاؤنا"</Label>
+          <Input
+            id="clients_stat_text"
+            data-testid="input-clients-stat-text"
+            value={form.clientsStatText}
+            onChange={(e) => setForm({ ...form, clientsStatText: e.target.value })}
+            placeholder="٣ أنظمة إنتاجية حقيقية، شغّالة فعلياً اليوم"
+          />
+          <p className="text-xs text-muted-foreground">يظهر بجانب شريط شعارات العملاء بالموقع العام — اكتب رقماً حقيقياً فقط.</p>
+        </div>
+
         <Button
           data-testid="button-save-hero-content"
           onClick={() => saveMutation.mutate(form)}

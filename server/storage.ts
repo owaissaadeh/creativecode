@@ -34,6 +34,7 @@ export interface SiteConfigData {
   heroRatingText: string;
   heroSecondaryText: string;
   heroStats: { value: string; label: string }[];
+  clientsStatText: string;
 }
 
 export interface IStorage {
@@ -291,6 +292,7 @@ export class DatabaseStorage implements IStorage {
         { value: "+30", label: "عميل سعيد" },
         { value: "+5", label: "سنوات خبرة" },
       ],
+      clientsStatText: "٣ أنظمة إنتاجية حقيقية، شغّالة فعلياً اليوم",
     };
     if (!results.rows[0]) return defaults;
     try {
