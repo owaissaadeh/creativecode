@@ -1,12 +1,35 @@
 import type { CSSProperties } from "react";
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import Link from "@/components/site/NavLink";
+import Gallery from "@/components/site/Gallery";
 import ProjectMedia, { shotsOf, tintOf } from "@/components/site/ProjectMedia";
 import { useTitle } from "@/components/site/useTitle";
+
+/** Plain text from the admin panel. A blank line starts a new block, a line that ends with ":" is
+ *  its heading, and lines that start with "-" or "•" are a list. */
+function Story({ text }: { text: string }) {
+  const blocks = text.split(/\n\s*\n/).map((b) => b.split("\n").map((l) => l.trim()).filter(Boolean)).filter((b) => b.length);
+  return (
+    <div className="story" data-testid="showcase-description">
+      {blocks.map((lines, k) => {
+        const head = lines.length > 1 && /[:：]$/.test(lines[0]) ? lines[0].slice(0, -1) : "";
+        const rest = head ? lines.slice(1) : lines;
+        const list = rest.filter((l) => /^[-•]\s/.test(l));
+        const prose = rest.filter((l) => !/^[-•]\s/.test(l));
+        return (
+          <div key={k} className={head ? "part" : "lead"}>
+            {head && <h2>{head}</h2>}
+            {prose.length > 0 && <p>{prose.join("\n")}</p>}
+            {list.length > 0 && <ul>{list.map((l) => <li key={l}>{l.replace(/^[-•]\s+/, "")}</li>)}</ul>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Project() {
   const { id } = useParams<{ id: string }>();
@@ -35,25 +58,16 @@ export default function Project() {
           <h1 data-testid="showcase-title">{p.title}</h1>
           {p.subtitle && <p>{p.subtitle}</p>}
         </div>
-        <div className="media"><ProjectMedia project={p} /></div>
+        <div className="media"><ProjectMedia project={p} whole /></div>
       </section>
 
       <section className="tile p-text">
         {p.imageUrls?.[0] && <img src={p.imageUrls[0]} alt="" />}
-        {p.description && <p data-testid="showcase-description">{p.description}</p>}
+        {p.description && <Story text={p.description} />}
         {!!p.tags?.length && <div className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>}
       </section>
 
-      {shots.length > 0 && (
-        <section className="reel" aria-label="صور المشروع" tabIndex={0}>
-          {shots.map((u, k) => (
-            <motion.a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label={`صورة ${k + 1} بالحجم الكامل`} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ type: "spring", stiffness: 140, damping: 20, delay: Math.min(k, 3) * .07 }}>
-              <img src={u} alt="" loading="lazy" data-testid={`showcase-image-${k}`} />
-            </motion.a>
-          ))}
-        </section>
-      )}
+      {shots.length > 0 && <Gallery urls={shots} title={p.title} tint={tintOf(i)} />}
 
       <div className="p-end">
         <section className="tile cta">

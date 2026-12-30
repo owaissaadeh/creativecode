@@ -94,7 +94,7 @@ function ClientsTile({ projects, text }: { projects: PageItem[]; text: string })
   return (
     <section ref={ref} className={`tile t-cli ${visible ? "" : "paused"}`} style={order(3)}>
       <div className="logos">
-        {projects.filter((p) => p.imageUrls?.[0]).slice(0, 3).map((p, k) => (
+        {projects.filter((p) => p.imageUrls?.[0]).slice(0, 4).map((p, k) => (
           <Link key={p.id} href={`/projects/${p.id}`} style={{ "--k": k } as CSSProperties} data-testid={`client-logo-${p.id}`}>
             <img src={p.imageUrls![0]} alt={p.title} />
           </Link>
