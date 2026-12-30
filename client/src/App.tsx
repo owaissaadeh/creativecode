@@ -8,7 +8,7 @@ import { usePortalAuthStore } from "@/lib/portalAuth";
 import { useFaviconSync } from "@/lib/siteConfig";
 import Layout from "@/components/Layout";
 import PortalLayout from "@/components/PortalLayout";
-import Landing from "@/pages/Landing";
+import Home from "@/pages/site/Home";
 import ProjectShowcase from "@/pages/ProjectShowcase";
 import Login from "@/pages/Login";
 import PortalLogin from "@/pages/portal/Login";
@@ -68,7 +68,7 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={Landing} />
+      <Route path="/" component={Home} />
       <Route path="/projects/:id" component={ProjectShowcase} />
       <Route path="/login">
         {user ? <Redirect to={user.role === "admin" ? "/admin" : "/sales"} /> : <Login />}
