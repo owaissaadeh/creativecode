@@ -5,6 +5,9 @@ import { useShots, type Shot } from "@/components/site/ProjectMedia";
 
 const kindOf = (s: Shot) => (s.r < .7 ? "phones" : s.r > 1.25 ? "wide" : "square");
 
+/** Posts sit side by side up to four, then in two even rows. */
+const columns = (n: number) => (n < 5 ? n : Math.min(4, Math.ceil(n / 2)));
+
 /** Shows every picture whole. Neighbours of the same kind share a row; a tap opens one full screen. */
 export default function Gallery({ urls, title, tint }: { urls: string[]; title: string; tint: string }) {
   const shots = useShots(urls);
@@ -16,14 +19,14 @@ export default function Gallery({ urls, title, tint }: { urls: string[]; title: 
   const rows: { kind: string; items: { s: Shot; k: number }[] }[] = [];
   shots.forEach((s, k) => {
     const last = rows[rows.length - 1];
-    if (last && last.kind === kindOf(s) && last.items.length < 4) last.items.push({ s, k });
+    if (last && last.kind === kindOf(s) && (kindOf(s) === "square" || last.items.length < 4)) last.items.push({ s, k });
     else rows.push({ kind: kindOf(s), items: [{ s, k }] });
   });
 
   return (
     <section className="shots-grid" aria-label="صور المشروع" style={{ "--c": tint } as CSSProperties}>
       {rows.map((row) => (
-        <div key={row.items[0].k} className={`row ${row.kind}`}>
+        <div key={row.items[0].k} className={`row ${row.kind}`} style={{ "--n": columns(row.items.length) } as CSSProperties} data-many={row.items.length > 3 || undefined}>
           {row.items.map(({ s, k }) => (
             <button key={s.url} type="button" className={s.cut ? "cut" : ""} onClick={() => setOpen(k)} aria-label={`كبّر الصورة ${k + 1}`} data-testid={`showcase-image-${k}`}>
               <img src={s.url} alt="" style={{ aspectRatio: s.r }} />

@@ -7,7 +7,7 @@ import { useSiteConfig } from "@/lib/siteConfig";
 import Link from "@/components/site/NavLink";
 import WhatsApp from "@/components/site/WhatsApp";
 import HeroScene from "@/components/site/HeroScene";
-import ProjectMedia, { tintOf } from "@/components/site/ProjectMedia";
+import WorkTile from "@/components/site/WorkTile";
 import { serviceArt, SERVICE_TYPES } from "@/components/site/art";
 import { reducedMotion, useOnScreen } from "@/components/site/useOnScreen";
 
@@ -40,34 +40,6 @@ function CountUp({ value, go }: { value: string; go: boolean }) {
     return () => cancelAnimationFrame(raf);
   }, [go, target]);
   return <b>{!target || reducedMotion() ? value : value.replace(/\d+/, String(n))}</b>;
-}
-
-function WorkTile({ projects }: { projects: PageItem[] }) {
-  const { ref, visible, seen } = useOnScreen<HTMLElement>();
-  const [i, setI] = useCycle(projects.length, 4600, visible);
-  const p = projects[i];
-  if (!p) return null;
-  return (
-    <section ref={ref} className="tile wide t-work" data-card style={{ ...order(1), "--c": tintOf(i) } as CSSProperties}>
-      <div className="cap">
-        <div><h2>{p.title}</h2><p>{p.subtitle}</p></div>
-        {projects.length > 1 && (
-          <div className="dots">
-            {projects.map((x, k) => (
-              <button key={x.id} type="button" aria-label={x.title} aria-pressed={k === i} onClick={() => setI(k)}><i /></button>
-            ))}
-          </div>
-        )}
-      </div>
-      <Link grow href={`/projects/${p.id}`} className="media" aria-label={`شاهد مشروع ${p.title}`} data-testid={`card-project-${p.id}`}>
-        <AnimatePresence initial={false}>
-          <motion.div key={p.id} style={{ position: "absolute", inset: 0 }} exit={{ opacity: 0, transition: { duration: .2 } }}>
-            {seen && <ProjectMedia project={p} />}
-          </motion.div>
-        </AnimatePresence>
-      </Link>
-    </section>
-  );
 }
 
 function ServicesTile({ services }: { services: PageItem[] }) {
@@ -157,7 +129,7 @@ export default function Home() {
           </>
         )}
       </section>
-      <WorkTile projects={projects} />
+      <WorkTile projects={projects} style={order(1)} />
       <ServicesTile services={services} />
       {projects.length > 0 && <ClientsTile projects={projects} text={config.clientsStatText} />}
       {!isPending && <StatsTile stats={config.heroStats} rating={config.heroRatingText} />}
