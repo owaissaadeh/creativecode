@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import type { Response } from "express";
 import type { Readable } from "stream";
 import { randomUUID } from "crypto";
@@ -66,6 +66,13 @@ export async function uploadPublicFile(buffer: Buffer, filename: string, mimetyp
     ContentType: mimetype,
   }));
   return `/api/files/${filename}`;
+}
+
+/** Removes a file by the `/api/files/<filename>` address it was served under. */
+export async function deletePublicFile(url: string) {
+  const filename = /^\/api\/files\/([\w.-]+)$/.exec(url)?.[1];
+  if (!filename) return;
+  await getR2Client().send(new DeleteObjectCommand({ Bucket: getBucketName(), Key: `public/${filename}` }));
 }
 
 export async function streamPublicFile(filename: string, res: Response) {

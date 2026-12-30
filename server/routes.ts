@@ -7,7 +7,7 @@ import jwt from "jsonwebtoken";
 import { randomUUID } from "crypto";
 import multer from "multer";
 import path from "path";
-import { uploadPublicFile, streamPublicFile } from "./lib/objectStorage";
+import { uploadPublicFile, streamPublicFile, deletePublicFile } from "./lib/objectStorage";
 import { notifyBooking, registerNotificationRoutes } from "./lib/bookingAlerts";
 
 const upload = multer({
@@ -116,9 +116,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // Admin: Update Site Config
   app.patch("/api/admin/content/config", authMiddleware, adminOnly, async (req, res) => {
     try {
+      const oldIcon = (await storage.getSiteConfig()).favicon_url;
       await storage.setSiteConfig(req.body);
       const config = await storage.getSiteConfig();
       res.json(config);
+      // A replaced icon is of no further use, unless the same file also serves as the logo or a hero picture.
+      if (oldIcon && !JSON.stringify(config).includes(oldIcon)) {
+        deletePublicFile(oldIcon).catch((err) => console.error("Old favicon not deleted:", err.message));
+      }
     } catch {
       res.status(500).json({ message: "خطأ في الخادم" });
     }

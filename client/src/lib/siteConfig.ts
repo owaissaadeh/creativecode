@@ -58,7 +58,10 @@ export function useFaviconSync() {
   const config = useSiteConfig();
   useEffect(() => {
     if (!config.favicon_url) return;
-    const link = document.querySelector("link[rel='icon']") as HTMLLinkElement | null;
-    if (link) link.href = config.favicon_url;
+    const [link, ...others] = Array.from(document.querySelectorAll<HTMLLinkElement>("link[rel='icon']"));
+    if (!link || (!others.length && link.getAttribute("href") === config.favicon_url)) return;
+    others.forEach((l) => l.remove());
+    link.removeAttribute("sizes");
+    link.href = config.favicon_url;
   }, [config.favicon_url]);
 }
