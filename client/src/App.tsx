@@ -1,4 +1,5 @@
-import { Switch, Route, Redirect } from "wouter";
+import { lazy, Suspense } from "react";
+import { Switch, Route, Redirect, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -6,39 +7,68 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuthStore } from "@/lib/auth";
 import { usePortalAuthStore } from "@/lib/portalAuth";
 import { useFaviconSync } from "@/lib/siteConfig";
-import Layout from "@/components/Layout";
-import PortalLayout from "@/components/PortalLayout";
+import SiteShell from "@/components/site/SiteShell";
 import Home from "@/pages/site/Home";
-import ProjectShowcase from "@/pages/ProjectShowcase";
-import Login from "@/pages/Login";
-import PortalLogin from "@/pages/portal/Login";
-import PortalDashboard from "@/pages/portal/Dashboard";
-import PortalProjectDetail from "@/pages/portal/ProjectDetail";
-import PortalTickets from "@/pages/portal/Tickets";
-import PortalTicketDetail from "@/pages/portal/TicketDetail";
-import AdminDashboard from "@/pages/admin/Dashboard";
-import AdminUsers from "@/pages/admin/Users";
-import AdminLeads from "@/pages/admin/Leads";
-import AdminClients from "@/pages/admin/Clients";
-import AdminCommissions from "@/pages/admin/Commissions";
-import AdminReports from "@/pages/admin/Reports";
-import ContentManager from "@/pages/admin/ContentManager";
-import Consultations from "@/pages/admin/Consultations";
-import AdminProjects from "@/pages/admin/Projects";
-import AdminProjectDetail from "@/pages/admin/ProjectDetail";
-import AdminTickets from "@/pages/admin/Tickets";
-import AdminTicketDetail from "@/pages/admin/TicketDetail";
-import SalesDashboard from "@/pages/sales/Dashboard";
-import SalesLeads from "@/pages/sales/Leads";
-import SalesClients from "@/pages/sales/Clients";
-import SalesCommissions from "@/pages/sales/Commissions";
-import SalesTasks from "@/pages/sales/Tasks";
-import SalesProjects from "@/pages/sales/Projects";
-import SalesProjectDetail from "@/pages/sales/ProjectDetail";
-import SalesTickets from "@/pages/sales/Tickets";
-import SalesTicketDetail from "@/pages/sales/TicketDetail";
-import AdminTasks from "@/pages/admin/Tasks";
-import NotFound from "@/pages/not-found";
+import Work from "@/pages/site/Work";
+import Services from "@/pages/site/Services";
+import Project from "@/pages/site/Project";
+import Start from "@/pages/site/Start";
+import NotFound from "@/pages/site/NotFound";
+
+// The CRM and client portal load on demand, so visitors to the public site never download them.
+const Layout = lazy(() => import("@/components/Layout"));
+const PortalLayout = lazy(() => import("@/components/PortalLayout"));
+const Login = lazy(() => import("@/pages/Login"));
+const PortalLogin = lazy(() => import("@/pages/portal/Login"));
+const PortalDashboard = lazy(() => import("@/pages/portal/Dashboard"));
+const PortalProjectDetail = lazy(() => import("@/pages/portal/ProjectDetail"));
+const PortalTickets = lazy(() => import("@/pages/portal/Tickets"));
+const PortalTicketDetail = lazy(() => import("@/pages/portal/TicketDetail"));
+const AdminDashboard = lazy(() => import("@/pages/admin/Dashboard"));
+const AdminUsers = lazy(() => import("@/pages/admin/Users"));
+const AdminLeads = lazy(() => import("@/pages/admin/Leads"));
+const AdminClients = lazy(() => import("@/pages/admin/Clients"));
+const AdminCommissions = lazy(() => import("@/pages/admin/Commissions"));
+const AdminReports = lazy(() => import("@/pages/admin/Reports"));
+const ContentManager = lazy(() => import("@/pages/admin/ContentManager"));
+const Consultations = lazy(() => import("@/pages/admin/Consultations"));
+const AdminProjects = lazy(() => import("@/pages/admin/Projects"));
+const AdminProjectDetail = lazy(() => import("@/pages/admin/ProjectDetail"));
+const AdminTickets = lazy(() => import("@/pages/admin/Tickets"));
+const AdminTicketDetail = lazy(() => import("@/pages/admin/TicketDetail"));
+const SalesDashboard = lazy(() => import("@/pages/sales/Dashboard"));
+const SalesLeads = lazy(() => import("@/pages/sales/Leads"));
+const SalesClients = lazy(() => import("@/pages/sales/Clients"));
+const SalesCommissions = lazy(() => import("@/pages/sales/Commissions"));
+const SalesTasks = lazy(() => import("@/pages/sales/Tasks"));
+const SalesProjects = lazy(() => import("@/pages/sales/Projects"));
+const SalesProjectDetail = lazy(() => import("@/pages/sales/ProjectDetail"));
+const SalesTickets = lazy(() => import("@/pages/sales/Tickets"));
+const SalesTicketDetail = lazy(() => import("@/pages/sales/TicketDetail"));
+const AdminTasks = lazy(() => import("@/pages/admin/Tasks"));
+
+// Section links from the previous one-page site, still out there in ads and messages.
+const OLD_SECTIONS: Record<string, string> = { "#projects": "/work", "#clients": "/work", "#services": "/services", "#contact": "/start" };
+const PRIVATE = /^\/(login|portal|admin|sales)(\/|$)/;
+
+function PublicSite() {
+  const [path] = useLocation();
+  const moved = path === "/" ? OLD_SECTIONS[window.location.hash] : undefined;
+  if (moved) return <Redirect to={moved} replace />;
+  return (
+    <SiteShell>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/work" component={Work} />
+        <Route path="/services" component={Services} />
+        <Route path="/start" component={Start} />
+        <Route path="/projects"><Redirect to="/work" replace /></Route>
+        <Route path="/projects/:id" component={Project} />
+        <Route component={NotFound} />
+      </Switch>
+    </SiteShell>
+  );
+}
 
 function ProtectedRoute({ component: Component, adminOnly = false }: { component: React.ComponentType; adminOnly?: boolean }) {
   const { user } = useAuthStore();
@@ -64,12 +94,14 @@ function ProtectedPortalRoute({ component: Component }: { component: React.Compo
 function Router() {
   const { user } = useAuthStore();
   const { clientUser } = usePortalAuthStore();
+  const [path] = useLocation();
   useFaviconSync();
 
+  if (!PRIVATE.test(path)) return <PublicSite />;
+
   return (
+    <Suspense fallback={<div className="min-h-screen" />}>
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/projects/:id" component={ProjectShowcase} />
       <Route path="/login">
         {user ? <Redirect to={user.role === "admin" ? "/admin" : "/sales"} /> : <Login />}
       </Route>
@@ -163,6 +195,7 @@ function Router() {
 
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
   );
 }
 

@@ -12,6 +12,13 @@ const ART: Record<string, string> = {
 };
 export const serviceArt = (icon?: string | null) => ART[icon || ""] || cubesArt;
 
+const TYPE: Record<string, string> = {
+  Code2: "website", Globe: "website", Brain: "ai", Bot: "ai", Zap: "automation", Truck: "automation",
+  Settings2: "system", Layers: "system", Cloud: "consulting", Smartphone: "mobile",
+};
+/** The request type that /start preselects for a service. */
+export const serviceType = (icon?: string | null) => TYPE[icon || ""] || "consulting";
+
 export const SERVICE_TYPES = [
   { value: "website", label: "موقع ويب", art: windowArt },
   { value: "mobile", label: "تطبيق موبايل", art: phoneArt },

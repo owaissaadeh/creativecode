@@ -482,10 +482,7 @@ function ImageUploadField({
   );
 }
 
-const heroImageSlotHint = (i: number) =>
-  i === 0 ? "بطاقة رئيسية — يفضّل مقاس أفقي تقريباً 800×640px"
-  : i <= 2 ? "صورة دائرية — يفضّل مقاس مربع تقريباً 300×300px"
-  : "لن تظهر بالهيرو (يُستخدم أول 3 صور فقط)";
+const heroImageSlotHint = (i: number) => (i <= 2 ? "تظهر بصفحة الخدمات — يفضّل مقاس أفقي" : "لن تظهر (تُستخدم أول 3 صور فقط)");
 
 function SettingsTab() {
   const { toast } = useToast();
@@ -583,13 +580,13 @@ function SettingsTab() {
       <div className="rounded-xl border border-border p-6 space-y-6 bg-card">
         <h2 className="font-semibold text-base flex items-center gap-2">
           <ImageIcon className="w-4 h-4 text-primary" />
-          صور الهيرو الرئيسية
+          صور صفحة الخدمات
         </h2>
         <GalleryField
           images={form.heroImages}
           onChange={handleHeroImagesChanged}
-          label="صور الهيرو"
-          hint="الصورة الأولى تظهر كبطاقة رئيسية، والثانية والثالثة تظهران كصور دائرية متراكبة. أي صور إضافية بعد الثالثة لا تُعرض بالهيرو."
+          label="الصور"
+          hint="تظهر أول 3 صور أسفل صفحة الخدمات. المجسم ثلاثي الأبعاد بالصفحة الرئيسية ثابت ولا يتغيّر من هنا."
           slotHint={heroImageSlotHint}
         />
       </div>

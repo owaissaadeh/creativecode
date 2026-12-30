@@ -18,7 +18,7 @@ const measure = (url: string) => {
 export const shotsOf = (p: PageItem) => (p.imageUrls || []).slice(1);
 
 export const TINTS = ["#bcd6ff", "#c3f0de", "#f3dfd2", "#ffe29a", "#d9cffd"];
-export const tintOf = (i: number) => TINTS[i % TINTS.length];
+export const tintOf = (i: number) => TINTS[Math.max(0, i) % TINTS.length];
 
 /** Phone screenshots fan out as phones, wide ones sit in a browser window, square ones as cards. */
 export default function ProjectMedia({ project }: { project: PageItem }) {
@@ -51,7 +51,7 @@ export default function ProjectMedia({ project }: { project: PageItem }) {
     return (
       <div className="shots">
         {wide.map((s, i) => (
-          <motion.div key={s.url} className="screen" style={{ zIndex: 2 - i, width: "78%", top: i ? "7%" : "24%" }}
+          <motion.div key={s.url} className="screen" style={{ zIndex: 2 - i, width: "78%", top: i ? "max(7cqh, 50cqh - 34cqw)" : wide.length > 1 ? "max(24cqh, 50cqh - 14cqw)" : "max(12cqh, 50cqh - 26cqw)" }}
             initial={{ x: "-50%", y: 160, opacity: 0 }}
             animate={{ x: i ? "-40%" : "-58%", y: 0, opacity: 1 }} transition={spring(i)}>
             <img src={s.url} alt="" />

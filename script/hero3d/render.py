@@ -335,6 +335,8 @@ icons = {
     "s-cloud": lambda: group(make_cloud("sky" if not NIGHT else "white"), (0, 0, 0), (FACE[0], 0, FACE[2] - .3), 1.12),
     "s-phone": lambda: group(make_phone(), (0, 0, 0), (FACE[0] - .1, .0, FACE[2] + .5), 1.02),
 }
+for c in ("sky", "lilac", "mint", "butter", "coral", "white"):
+    icons[f"p-{c}"] = lambda c=c: [cyl(1.7, .62, (0, 0, 0), c, .2)]
 todo = [n for n in icons if want(n)]
 if todo:
     for o in everything:

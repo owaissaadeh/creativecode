@@ -37,6 +37,6 @@ pts = [((x * W - X0) / SW * 100, (y * H - Y0) / SH * 100) for x, y in json.load(
 x0, y0 = pts[0]
 scene["path"] = [[round(x - x0, 2), round(y - y0, 2)] for x, y in pts]
 json.dump(scene, open(dst / "scene.json", "w"))
-for f in sorted(src.glob("s-*.png")):
+for f in sorted([*src.glob("s-*.png"), *src.glob("p-*.png")]):
     im = Image.open(f).convert("RGBA"); im.crop(box(im, 3)).save(dst / f"{f.stem}.webp", quality=82, method=6, alpha_quality=88)
 print(scene["ratio"], {f.name: f.stat().st_size // 1024 for f in sorted(dst.glob("*.webp"))})

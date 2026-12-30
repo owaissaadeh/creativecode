@@ -2,7 +2,6 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useOnScreen } from "./useOnScreen";
 import scene from "@/assets/hero/scene.json";
 
-type Look = "day" | "night";
 const files = import.meta.glob<string>("@/assets/hero/{base,cloud,blob,phone,gear,loop,ball}.webp", { eager: true, import: "default" });
 const src = (n: string) => Object.entries(files).find(([k]) => k.endsWith(`/${n}.webp`))![1];
 
@@ -23,7 +22,7 @@ const n = scene.path.length - 1;
 const ROLL = `@keyframes roll{${scene.path.map(([x, y], i) =>
   `${((Math.acos(1 - (2 * i) / n) / Math.PI) * 100).toFixed(2)}%{transform:translate(${x}%,${y}%)}`).join("")}}`;
 
-export default function HeroScene(_: { look?: Look }) {
+export default function HeroScene() {
   const { ref, visible } = useOnScreen<HTMLDivElement>();
   const [ready, setReady] = useState(false);
   useEffect(() => {

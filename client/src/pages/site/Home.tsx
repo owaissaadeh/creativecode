@@ -1,11 +1,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, CheckCircle, Clock, Star, Zap } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import { useSiteConfig } from "@/lib/siteConfig";
-import SiteShell from "@/components/site/SiteShell";
+import Link from "@/components/site/NavLink";
 import HeroScene from "@/components/site/HeroScene";
 import ProjectMedia, { tintOf } from "@/components/site/ProjectMedia";
 import { serviceArt, SERVICE_TYPES } from "@/components/site/art";
@@ -48,7 +47,7 @@ function WorkTile({ projects }: { projects: PageItem[] }) {
   const p = projects[i];
   if (!p) return null;
   return (
-    <section ref={ref} className="tile wide t-work" style={{ ...order(1), "--c": tintOf(i) } as CSSProperties}>
+    <section ref={ref} className="tile wide t-work" data-card style={{ ...order(1), "--c": tintOf(i) } as CSSProperties}>
       <div className="cap">
         <div><h2>{p.title}</h2><p>{p.subtitle}</p></div>
         {projects.length > 1 && (
@@ -59,7 +58,7 @@ function WorkTile({ projects }: { projects: PageItem[] }) {
           </div>
         )}
       </div>
-      <Link href={`/projects/${p.id}`} className="media" aria-label={`شاهد مشروع ${p.title}`} data-testid={`card-project-${p.id}`}>
+      <Link grow href={`/projects/${p.id}`} className="media" aria-label={`شاهد مشروع ${p.title}`} data-testid={`card-project-${p.id}`}>
         <AnimatePresence initial={false}>
           <motion.div key={p.id} style={{ position: "absolute", inset: 0 }} exit={{ opacity: 0, transition: { duration: .2 } }}>
             {seen && <ProjectMedia project={p} />}
@@ -134,42 +133,40 @@ export default function Home() {
   const words = [config.heroTitleBefore, config.heroTitleAccent, config.heroTitleAfter];
 
   return (
-    <SiteShell>
-      <main className="board">
-        <section className="tile wide t-hero" style={order(0)}>
-          <div className="stage"><HeroScene /></div>
-          {!isPending && (
-            <>
-              <div className="feats">
-                {config.heroFeatures.map((f, k) => {
-                  const Icon = FEATURE_ICONS[f.icon] || Zap;
-                  return <span key={k} style={{ "--k": k } as CSSProperties}><Icon className="w-4 h-4" style={{ color: "var(--blue)" }} aria-hidden="true" />{f.label}</span>;
-                })}
+    <main className="board">
+      <section className="tile wide t-hero" style={order(0)}>
+        <div className="stage"><HeroScene /></div>
+        {!isPending && (
+          <>
+            <div className="feats">
+              {config.heroFeatures.map((f, k) => {
+                const Icon = FEATURE_ICONS[f.icon] || Zap;
+                return <span key={k} style={{ "--k": k } as CSSProperties}><Icon className="w-4 h-4" style={{ color: "var(--blue)" }} aria-hidden="true" />{f.label}</span>;
+              })}
+            </div>
+            <motion.div className="copy" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease: [.16, 1, .3, 1] }}>
+              <h1>{words[0]} <em>{words[1]}</em> {words[2]}</h1>
+              <p>{config.heroSubtitle}</p>
+              <div className="acts">
+                <Link href="/start" className="btn btn-blue" data-testid="button-hero-cta">{config.heroCtaText}<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
+                <Link href="/work" className="btn btn-soft" data-testid="button-hero-projects">{config.heroSecondaryText}</Link>
+                <span className="note">{config.heroAnnotationText}</span>
               </div>
-              <motion.div className="copy" initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, ease: [.16, 1, .3, 1] }}>
-                <h1>{words[0]} <em>{words[1]}</em> {words[2]}</h1>
-                <p>{config.heroSubtitle}</p>
-                <div className="acts">
-                  <Link href="/start" className="btn btn-blue" data-testid="button-hero-cta">{config.heroCtaText}<ArrowLeft className="w-5 h-5" aria-hidden="true" /></Link>
-                  <Link href="/work" className="btn btn-soft" data-testid="button-hero-projects">{config.heroSecondaryText}</Link>
-                  <span className="note">{config.heroAnnotationText}</span>
-                </div>
-              </motion.div>
-            </>
-          )}
-        </section>
-        <WorkTile projects={projects} />
-        <ServicesTile services={services} />
-        {projects.length > 0 && <ClientsTile projects={projects} text={config.clientsStatText} />}
-        {!isPending && <StatsTile stats={config.heroStats} rating={config.heroRatingText} />}
-        <section className="tile wide t-chat" style={order(5)}>
-          <h2 className="say">شو بدك نبني سوا؟</h2>
-          <div className="picks">
-            {SERVICE_TYPES.map((s) => <Link key={s.value} href={`/start?service=${s.value}`}>{s.label}</Link>)}
-          </div>
-        </section>
-        <footer className="site-foot">© {new Date().getFullYear()} {config.logo_text || "Creative Code"}. جميع الحقوق محفوظة.</footer>
-      </main>
-    </SiteShell>
+            </motion.div>
+          </>
+        )}
+      </section>
+      <WorkTile projects={projects} />
+      <ServicesTile services={services} />
+      {projects.length > 0 && <ClientsTile projects={projects} text={config.clientsStatText} />}
+      {!isPending && <StatsTile stats={config.heroStats} rating={config.heroRatingText} />}
+      <section className="tile wide t-chat" style={order(5)}>
+        <h2 className="say">شو بدك نبني سوا؟</h2>
+        <div className="picks">
+          {SERVICE_TYPES.map((s) => <Link key={s.value} href={`/start?service=${s.value}`}>{s.label}</Link>)}
+        </div>
+      </section>
+      <footer className="site-foot">© {new Date().getFullYear()} {config.logo_text || "Creative Code"}. جميع الحقوق محفوظة.</footer>
+    </main>
   );
 }

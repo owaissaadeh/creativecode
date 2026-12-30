@@ -43,7 +43,7 @@ const DEFAULTS: SiteConfig = {
     { value: "+30", label: "عميل سعيد" },
     { value: "+5", label: "سنوات خبرة" },
   ],
-  clientsStatText: "٣ أنظمة إنتاجية حقيقية، شغّالة فعلياً اليوم",
+  clientsStatText: "مشاريع حقيقية من شغلنا",
 };
 
 export function useSiteConfig() {
