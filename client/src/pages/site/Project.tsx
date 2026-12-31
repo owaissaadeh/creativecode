@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpLeft } from "lucide-react";
 import type { PageItem } from "@shared/schema";
 import Link from "@/components/site/NavLink";
 import WhatsApp from "@/components/site/WhatsApp";
@@ -66,6 +66,7 @@ export default function Project() {
         {p.imageUrls?.[0] && <img src={p.imageUrls[0]} alt="" />}
         {p.description && <Story text={p.description} />}
         {!!p.tags?.length && <div className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>}
+        {p.link && <a href={p.link} target="_blank" rel="noopener" className="btn btn-ink visit" data-testid="link-project-site">افتح الموقع<ArrowUpLeft className="w-5 h-5" aria-hidden="true" /></a>}
       </section>
 
       {shots.length > 0 && <Gallery urls={shots} title={p.title} tint={tintOf(i)} />}

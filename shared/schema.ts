@@ -62,6 +62,8 @@ export const pageItems = pgTable("page_items", {
   subtitle: text("subtitle"),
   description: text("description"),
   icon: text("icon"),
+  /** Public address of a live project, https only. */
+  link: text("link"),
   imageUrls: text("image_urls").array().notNull().default([]),
   tags: text("tags").array().notNull().default([]),
   orderIndex: integer("order_index").notNull().default(0),

@@ -26,6 +26,7 @@ type ItemForm = {
   subtitle: string;
   description: string;
   icon: string;
+  link: string;
   tags: string;
   orderIndex: number;
   isActive: boolean;
@@ -33,7 +34,7 @@ type ItemForm = {
 };
 
 const emptyForm: ItemForm = {
-  title: "", subtitle: "", description: "", icon: "", tags: "", orderIndex: 0, isActive: true, imageUrls: []
+  title: "", subtitle: "", description: "", icon: "", link: "", tags: "", orderIndex: 0, isActive: true, imageUrls: []
 };
 
 function ItemDialog({
@@ -50,7 +51,7 @@ function ItemDialog({
   const { toast } = useToast();
   const [form, setForm] = useState<ItemForm>(
     editing
-      ? { title: editing.title, subtitle: editing.subtitle || "", description: editing.description || "", icon: editing.icon || "", tags: editing.tags.join(", "), orderIndex: editing.orderIndex, isActive: editing.isActive, imageUrls: editing.imageUrls || [] }
+      ? { title: editing.title, subtitle: editing.subtitle || "", description: editing.description || "", icon: editing.icon || "", link: editing.link || "", tags: editing.tags.join(", "), orderIndex: editing.orderIndex, isActive: editing.isActive, imageUrls: editing.imageUrls || [] }
       : emptyForm
   );
 
@@ -81,12 +82,18 @@ function ItemDialog({
       toast({ title: "العنوان مطلوب", variant: "destructive" });
       return;
     }
+    const link = form.link.trim();
+    if (link && !/^https:\/\/[^\s/]+\.[^\s/]+/i.test(link)) {
+      toast({ title: "الرابط لازم يبدأ بـ \u2066https://\u2069", variant: "destructive" });
+      return;
+    }
     const payload = {
       itemType,
       title: form.title.trim(),
       subtitle: form.subtitle.trim() || null,
       description: form.description.trim() || null,
       icon: form.icon.trim() || null,
+      link: link || null,
       tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
       orderIndex: form.orderIndex,
       isActive: form.isActive,
@@ -99,7 +106,7 @@ function ItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg" dir="rtl">
+      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" dir="rtl">
         <DialogHeader>
           <DialogTitle>{editing ? "تعديل" : "إضافة"} {itemType === "service" ? "خدمة" : "مشروع"}</DialogTitle>
         </DialogHeader>
@@ -133,10 +140,16 @@ function ItemDialog({
             <Input data-testid="input-item-tags" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="مثال: React, Node.js, TypeScript" />
           </div>
           {itemType === "project" && (
-            <GalleryField
-              images={form.imageUrls}
-              onChange={(imageUrls) => setForm({ ...form, imageUrls })}
-            />
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="item-link">رابط المشروع (اختياري)</Label>
+                <Input id="item-link" data-testid="input-item-link" type="url" dir="ltr" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="https://example.com" />
+              </div>
+              <GalleryField
+                images={form.imageUrls}
+                onChange={(imageUrls) => setForm({ ...form, imageUrls })}
+              />
+            </>
           )}
           <div className="flex items-center gap-3">
             <button
@@ -276,12 +289,15 @@ function ItemsTab({ itemType }: { itemType: "service" | "project" }) {
         </div>
       )}
 
-      <ItemDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        itemType={itemType}
-        editing={editing}
-      />
+      {/* Mounted only while open, so the form always starts from the item being edited. */}
+      {dialogOpen && (
+        <ItemDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          itemType={itemType}
+          editing={editing}
+        />
+      )}
 
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent dir="rtl">

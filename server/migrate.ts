@@ -114,6 +114,7 @@ export async function migrateDb() {
       )
     `);
     await db.execute(sql`ALTER TABLE page_items ADD COLUMN IF NOT EXISTS image_urls TEXT[] NOT NULL DEFAULT '{}'`);
+    await db.execute(sql`ALTER TABLE page_items ADD COLUMN IF NOT EXISTS link TEXT`);
 
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS client_users (

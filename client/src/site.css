@@ -401,7 +401,7 @@
   :where(.site) .p-hero .back { margin-bottom: auto; }
   :where(.site) .p-hero p { font-size: 20px; }
   :where(.site) .p-text { grid-template-columns: auto 1fr; column-gap: 28px; }
-  :where(.site) .p-text .tags { grid-column: 2; }
+  :where(.site) .p-text .tags, :where(.site) .p-text .visit { grid-column: 2; }
   :where(.site) .story { grid-template-columns: 1fr 1fr; gap: 36px 48px; }
   :where(.site) .story .lead { grid-column: 1 / -1; }
   :where(.site) .story .lead:first-child p { font-size: 25px; line-height: 1.7; }

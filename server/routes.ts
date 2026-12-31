@@ -53,6 +53,13 @@ export function adminOnly(req: AuthRequest, res: Response, next: NextFunction) {
   next();
 }
 
+const LINK_ERROR = "الرابط لازم يبدأ بـ \u2066https://\u2069";
+/** Visitors click these, so only a complete https address is accepted. Empty means no link. */
+function isPublicLink(v: unknown) {
+  if (v === undefined || v === null || v === "") return true;
+  return typeof v === "string" && URL.canParse(v) && new URL(v).protocol === "https:";
+}
+
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
   app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
@@ -470,9 +477,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   app.post("/api/admin/content/items", authMiddleware, adminOnly, async (req, res) => {
     try {
-      const { itemType, title, subtitle, description, icon, imageUrls, tags, orderIndex, isActive } = req.body;
+      const { itemType, title, subtitle, description, icon, link, imageUrls, tags, orderIndex, isActive } = req.body;
       if (!itemType || !title) return res.status(400).json({ message: "النوع والعنوان مطلوبان" });
-      const item = await storage.createPageItem({ itemType, title, subtitle, description, icon, imageUrls: imageUrls || [], tags: tags || [], orderIndex: orderIndex || 0, isActive: isActive !== false });
+      if (!isPublicLink(link)) return res.status(400).json({ message: LINK_ERROR });
+      const item = await storage.createPageItem({ itemType, title, subtitle, description, icon, link: link || null, imageUrls: imageUrls || [], tags: tags || [], orderIndex: orderIndex || 0, isActive: isActive !== false });
       res.json(item);
     } catch {
       res.status(500).json({ message: "خطأ في الخادم" });
@@ -481,6 +489,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   app.patch("/api/admin/content/items/:id", authMiddleware, adminOnly, async (req, res) => {
     try {
+      if (!isPublicLink(req.body.link)) return res.status(400).json({ message: LINK_ERROR });
       const item = await storage.updatePageItem(req.params.id, req.body);
       res.json(item);
     } catch {
